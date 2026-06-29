@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elite E-Commerce Distributed System Simulator</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header class="main-header">
+      <div class="header-logo">
+        <i class="fa-solid fa-microchip icon-glow-cyan"></i>
+        <div class="logo-text">
+          <h1>ANTIGRAVITY</h1>
+          <span>Distributed Systems Simulator</span>
+        </div>
+      </div>
+      <div class="header-status">
+        <div class="status-indicator">
+          <span class="status-dot green" id="global-status-dot"></span>
+          <span id="global-status-text">SYSTEM HEALTH: OPERATIONAL</span>
+        </div>
+        <div class="header-stat">
+          <span class="stat-label">Active Users:</span>
+          <span class="stat-val" id="active-users-count">10,000,000</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout Grid -->
+    <main class="dashboard-grid">
+      
+      <!-- Panel 1: Interactive Client & Storefront -->
+      <section class="panel glass-card storefront-panel">
+        <div class="panel-header">
+          <i class="fa-solid fa-shopping-cart text-blue"></i>
+          <h2>Storefront & Checkout Sandbox</h2>
+        </div>
+        <div class="panel-body">
+          <div class="storefront-user-config">
+            <div class="form-group">
+              <label for="checkout-user-id"><i class="fa-solid fa-user"></i> Simulated User ID</label>
+              <select id="checkout-user-id" style="width: 100%; padding: 0.4rem 0.8rem; background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(255, 255, 255, 0.1); color: #f1f5f9; border-radius: 4px; font-family: 'Outfit';">
+                <!-- Dynamically populated from SQLite users table -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="payment-behavior"><i class="fa-solid fa-credit-card"></i> Payment Provider Behavior</label>
+              <select id="payment-behavior">
+                <option value="SUCCESS">Success (200 OK)</option>
+                <option value="FAIL">Card Declined (402 Required)</option>
+                <option value="TIMEOUT">Connection Timeout (Saga compensating rollback)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="products-container">
+            <div class="product-card">
+              <div class="form-group" style="margin-bottom: 0.8rem; width: 100%;">
+                <label for="select-checkout-product"><i class="fa-solid fa-box-open"></i> Select Catalog Product</label>
+                <select id="select-checkout-product" style="width: 100%; padding: 0.4rem 0.8rem; background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(255, 255, 255, 0.1); color: #f1f5f9; border-radius: 4px; font-family: 'Outfit';">
+                  <!-- Dynamically populated from backend SQLite database -->
+                </select>
+              </div>
+
+              <div class="product-info">
+                <h3 id="display-product-name">Performance Carbon Bicycle</h3>
+                <span class="product-price" id="display-product-price">$2,499.99</span>
+                <span class="product-sku" id="display-product-sku">SKU: BIKE-CARB-56</span>
+              </div>
+              <div class="product-stock-widget">
+                <div class="stock-bar">
+                  <div class="stock-fill" id="display-stock-fill" style="width: 80%;"></div>
+                </div>
+                <div class="stock-numbers">
+                  <span>Available: <strong id="display-stock-avail">80</strong></span>
+                  <span>Reserved: <strong id="display-stock-reserved">0</strong></span>
+                </div>
+              </div>
+              <button class="btn btn-primary" id="btn-buy-bike">
+                <i class="fa-solid fa-bolt"></i> Instant Checkout
+              </button>
+              <button class="btn btn-danger-outline" id="btn-reset-db" style="margin-top: 0.5rem; width: 100%;">
+                <i class="fa-solid fa-rotate-left"></i> Reset Database Stock
+              </button>
+            </div>
+          </div>
+
+          <!-- Section: Add New Product Form -->
+          <div class="chaos-injection-zone" style="margin-top: 1.2rem; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1rem;">
+            <h3><i class="fa-solid fa-circle-plus text-cyan"></i> Add New Product to DB</h3>
+            
+            <div class="storefront-user-config" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+              <div class="form-group">
+                <label for="new-product-id">Product ID</label>
+                <input type="number" id="new-product-id" value="101" placeholder="e.g., 101" style="width: 100%; padding: 0.3rem; background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(255,255,255,0.08); color: #fff; border-radius: 4px;">
+              </div>
+              <div class="form-group">
+                <label for="new-product-sku">SKU Code</label>
+                <input type="text" id="new-product-sku" value="HELMET-PRO-01" placeholder="e.g., HELMET-PRO-01" style="width: 100%; padding: 0.3rem; background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(255,255,255,0.08); color: #fff; border-radius: 4px;">
+              </div>
+            </div>
+
+            <div class="storefront-user-config" style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+              <div class="form-group">
+                <label for="new-product-name">Product Name</label>
+                <input type="text" id="new-product-name" value="Pro Racing Helmet" placeholder="e.g., Racing Helmet" style="width: 100%; padding: 0.3rem; background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(255,255,255,0.08); color: #fff; border-radius: 4px;">
+              </div>
+              <div class="form-group">
+                <label for="new-product-price">Price ($)</label>
+                <input type="number" id="new-product-price" value="149.99" step="0.01" style="width: 100%; padding: 0.3rem; background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(255,255,255,0.08); color: #fff; border-radius: 4px;">
+              </div>
+              <div class="form-group">
+                <label for="new-product-stock">Stock</label>
+                <input type="number" id="new-product-stock" value="50" style="width: 100%; padding: 0.3rem; background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(255,255,255,0.08); color: #fff; border-radius: 4px;">
+              </div>
+            </div>
+
+            <button class="btn btn-primary" id="btn-add-product" style="margin-top: 0.3rem; width: 100%; background: linear-gradient(135deg, #06b6d4, #3b82f6);">
+              <i class="fa-solid fa-plus"></i> Save to SQLite Database
+            </button>
+          </div>
+
+          <!-- Section: Add New User Form -->
+          <div class="chaos-injection-zone" style="margin-top: 1.2rem; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1rem;">
+            <h3><i class="fa-solid fa-user-plus text-green"></i> Add New User to DB</h3>
+            
+            <div class="form-group" style="margin-bottom: 0.5rem; width: 100%;">
+              <label for="new-user-email">User Email / ID</label>
+              <input type="text" id="new-user-email" value="customer_102@example.com" placeholder="e.g., customer@example.com" style="width: 100%; padding: 0.3rem; background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(255,255,255,0.08); color: #fff; border-radius: 4px;">
+            </div>
+
+            <button class="btn btn-primary" id="btn-add-user" style="margin-top: 0.3rem; width: 100%; background: linear-gradient(135deg, #10b981, #059669);">
+              <i class="fa-solid fa-user-plus"></i> Save User to SQLite Database
+            </button>
+          </div>
+
+          <div class="api-output-terminal">
+            <div class="terminal-header">
+              <span>Client HTTP Console</span>
+              <span class="dot-red"></span>
+            </div>
+            <div class="terminal-body" id="client-console-body">
+              <div class="log-line text-muted">// Click "Instant Checkout" to send HTTP/gRPC requests...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 2: Live Architecture Visualization Pipeline -->
+      <section class="panel glass-card pipeline-panel">
+        <div class="panel-header">
+          <i class="fa-solid fa-network-wired text-cyan"></i>
+          <h2>System Request Routing Pipeline</h2>
+          <div class="pipeline-legend">
+            <span class="legend-item"><span class="dot-blue"></span> Read</span>
+            <span class="legend-item"><span class="dot-green"></span> Reserve</span>
+            <span class="legend-item"><span class="dot-purple"></span> Async Event</span>
+          </div>
+        </div>
+        <div class="panel-body canvas-wrapper">
+          <canvas id="pipeline-canvas"></canvas>
+        </div>
+      </section>
+
+      <!-- Panel 3: Control Center & Chaos Engineering -->
+      <section class="panel glass-card control-panel">
+        <div class="panel-header">
+          <i class="fa-solid fa-sliders text-amber"></i>
+          <h2>Control Center & Chaos Engineering</h2>
+        </div>
+        <div class="panel-body">
+          <!-- Traffic Slider -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="traffic-slider"><i class="fa-solid fa-gauge-high"></i> Ingress Read Traffic (QPS)</label>
+              <span id="traffic-val">100 QPS</span>
+            </div>
+            <input type="range" id="traffic-slider" min="10" max="100000" step="50" value="100" class="slider">
+            <div class="slider-labels">
+              <span>Low (10)</span>
+              <span>Average (10,000)</span>
+              <span>Flash Sale (100,000)</span>
+            </div>
+          </div>
+
+          <!-- Auto-Scale Config Status -->
+          <div class="metrics-grid mini">
+            <div class="mini-metric">
+              <span class="label">Scale Target</span>
+              <span class="value" id="k8s-pod-count">4 Pods</span>
+            </div>
+            <div class="mini-metric">
+              <span class="label">HPA Threshold</span>
+              <span class="value">65% CPU</span>
+            </div>
+            <div class="mini-metric">
+              <span class="label">Circuit Breaker</span>
+              <span class="value text-green" id="circuit-breaker-status">CLOSED</span>
+            </div>
+          </div>
+
+          <!-- Chaos Injection Buttons -->
+          <div class="chaos-injection-zone">
+            <h3><i class="fa-solid fa-triangle-exclamation"></i> Chaos Injection Panel</h3>
+            
+            <div class="chaos-grid">
+              <button class="btn btn-danger-outline" id="btn-chaos-redis">
+                <i class="fa-solid fa-power-off"></i> Crash Redis Cluster
+              </button>
+              
+              <button class="btn btn-danger-outline" id="btn-chaos-shard2">
+                <i class="fa-solid fa-heart-crack"></i> Partition DB Shard 2
+              </button>
+
+              <button class="btn btn-danger-outline" id="btn-chaos-failover">
+                <i class="fa-solid fa-network-wired"></i> Crash MySQL Primary (Shard 1)
+              </button>
+
+              <button class="btn btn-danger-outline" id="btn-chaos-lag">
+                <i class="fa-solid fa-road-barrier"></i> Inject Kafka Ingestion Lag
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 4: Real-Time Latency & Throughput Graphs -->
+      <section class="panel glass-card charts-panel">
+        <div class="panel-header">
+          <i class="fa-solid fa-chart-line text-purple"></i>
+          <h2>Real-Time Telemetry & Metrics</h2>
+        </div>
+        <div class="panel-body charts-grid">
+          <div class="chart-container">
+            <canvas id="throughput-chart"></canvas>
+          </div>
+          <div class="chart-container">
+            <canvas id="latency-chart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 5: Subsystem Health & Detail Matrix -->
+      <section class="panel glass-card metrics-dashboard-panel">
+        <div class="panel-header">
+          <i class="fa-solid fa-database text-green"></i>
+          <h2>Distributed Node Health Matrix</h2>
+        </div>
+        <div class="panel-body health-matrix-grid">
+          <!-- Redis Card -->
+          <div class="health-card" id="card-redis">
+            <div class="health-card-header">
+              <span>Redis Cluster (L1/L2)</span>
+              <span class="badge green" id="badge-redis">ONLINE</span>
+            </div>
+            <div class="health-details">
+              <div class="detail-row"><span>Cache Hit Rate:</span><span id="metric-cache-hit">98.4%</span></div>
+              <div class="detail-row"><span>Write Operations:</span><span id="metric-redis-writes">0/s</span></div>
+            </div>
+          </div>
+
+          <!-- MySQL Shard 1 -->
+          <div class="health-card" id="card-shard1">
+            <div class="health-card-header">
+              <span>MySQL Shard 1 (user_id % 3 = 0)</span>
+              <span class="badge green" id="badge-shard1">ONLINE</span>
+            </div>
+            <div class="health-details">
+              <div class="detail-row"><span>Role:</span><span id="role-shard1">PRIMARY</span></div>
+              <div class="detail-row"><span>Replica Lag:</span><span id="lag-shard1">0.1s (Semi-Sync)</span></div>
+            </div>
+          </div>
+
+          <!-- MySQL Shard 2 -->
+          <div class="health-card" id="card-shard2">
+            <div class="health-card-header">
+              <span>MySQL Shard 2 (user_id % 3 = 1)</span>
+              <span class="badge green" id="badge-shard2">ONLINE</span>
+            </div>
+            <div class="health-details">
+              <div class="detail-row"><span>Role:</span><span>PRIMARY</span></div>
+              <div class="detail-row"><span>Replica Lag:</span><span>0.1s (Semi-Sync)</span></div>
+            </div>
+          </div>
+
+          <!-- MySQL Shard 3 -->
+          <div class="health-card" id="card-shard3">
+            <div class="health-card-header">
+              <span>MySQL Shard 3 (user_id % 3 = 2)</span>
+              <span class="badge green" id="badge-shard3">ONLINE</span>
+            </div>
+            <div class="health-details">
+              <div class="detail-row"><span>Role:</span><span>PRIMARY</span></div>
+              <div class="detail-row"><span>Replica Lag:</span><span>0.1s (Semi-Sync)</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 6: Database CDC & Transaction Logs -->
+      <section class="panel glass-card logs-panel">
+        <div class="panel-header">
+          <i class="fa-solid fa-list-check text-muted"></i>
+          <h2>CDC Binlogs & Kafka Event Broker Logs</h2>
+        </div>
+        <div class="panel-body terminal-body event-console" id="event-console-body">
+          <div class="log-line">// Starting Kafka Stream & MySQL CDC Capture Listener...</div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  
+  <!-- Script -->
+  <script src="app.js"></script>
+</body>
+</html>

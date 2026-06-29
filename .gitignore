@@ -1,0 +1,9 @@
+# Dependency directories
+node_modules/
+
+# Local databases
+backend/database.db
+
+# OS files
+.DS_Store
+Thumbs.db
