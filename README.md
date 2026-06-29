@@ -9,25 +9,7 @@ This repository is designed as a portfolio showcase and study tool for **Senior 
 
 ## 🛠️ System Architecture 
 <img width="898" height="1510" alt="download" src="https://github.com/user-attachments/assets/0a509312-a323-43c9-acb8-479d1cad5549" />
-#Architecture
 
-       [ USER / CLIENT ]
-               │
-               ▼
-      [ ENVOY API GATEWAY ]
-               │
-      ┌────────┼────────┐
-      │        │        │
-      ▼        ▼        
-    
-      ▼        ▼        ▼
-   [Redis]  [Redis]  [MySQL DB Shards (1, 2, or 3)]
-    (L1)     (L2)       │
-                        ▼ (CDC Event Pipeline)
-                     [Kafka Broker]
-                        │
-                        ▼
-                     [Payment Worker] ──► [Stripe Gateway]
 
 
 
